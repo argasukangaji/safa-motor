@@ -1,0 +1,4 @@
+.env
+data/
+uploads/ktp/
+node_modules/

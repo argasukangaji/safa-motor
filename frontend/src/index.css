@@ -1,0 +1,17 @@
+:root {
+  color: #14213d;
+  background-color: #f3f7ff;
+  font-family: Inter, 'Segoe UI', sans-serif;
+}
+
+html, body, #root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+}
+
+img {
+  max-width: 100%;
+}
