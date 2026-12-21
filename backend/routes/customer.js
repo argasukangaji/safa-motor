@@ -13,6 +13,44 @@ function createCustomerRouter({ pool, upload }) {
     }
   });
 
+  router.get('/activity', async (_, res) => {
+    try {
+      const [recentRows] = await pool.query(
+        `SELECT id, customer_name, motor_name, status, created_at
+         FROM bookings
+         WHERE status IN ('pending', 'approved')
+         ORDER BY created_at DESC
+         LIMIT 8`
+      );
+      const [popularRows] = await pool.query(
+        `SELECT motor_id, motor_name, COUNT(*) AS rental_count
+         FROM bookings
+         WHERE status IN ('pending', 'approved')
+         GROUP BY motor_id, motor_name
+         ORDER BY rental_count DESC, motor_id ASC
+         LIMIT 6`
+      );
+
+      return res.json({
+        recentBookings: recentRows.map((row) => ({
+          id: row.id,
+          customer_name: row.customer_name,
+          motor_name: row.motor_name,
+          status: row.status,
+          created_at: row.created_at,
+        })),
+        popularMotors: popularRows.map((row) => ({
+          motor_id: row.motor_id,
+          motor_name: row.motor_name,
+          rental_count: Number(row.rental_count),
+        })),
+      });
+    } catch (error) {
+      console.error('MySQL activity query error:', error.message);
+      return res.status(500).json({ message: 'Gagal mengambil aktivitas booking.' });
+    }
+  });
+
   router.get('/bookings/:id/status', async (req, res) => {
     const bookingId = Number(req.params.id);
     const phone = String(req.query.phone || '').trim();
